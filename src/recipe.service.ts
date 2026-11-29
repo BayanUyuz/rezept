@@ -1,55 +1,45 @@
 import { RecipeNotFoundError, ValidationError } from "./errors.ts";
+import {
+  getAllRecipes as getAllFromDb,
+  getRecipeById as getByIdFromDb,
+  createRecipe as createInDb,
+  deleteRecipe as deleteInDb,
+  updateRecipe as updateInDb,
+  addZutatToRecipe as addZutatInDb
+} from "./recipe.repo.ts";
+
+export type Zutat = {
+  name: string;
+  menge: string;
+};
 
 export type Rezept = {
   id: number;
   titel: string;
   minuten: number;
   portionen: number;
-  zutaten?: string[];
+  vegetarisch?: boolean;
+  zutaten?: Zutat[];
 };
 
-let rezepte: Rezept[] = [
-  {
-    id: 1,
-    titel: "Spaghetti Carbonara",
-    minuten: 20,
-    portionen: 2,
-    zutaten: ["Spaghetti", "Guanciale", "Eigelb", "Pecorino Romano", "Schwarzer Pfeffer"]
-  },
-  {
-    id: 2,
-    titel: "Linsen-Curry",
-    minuten: 35,
-    portionen: 4,
-    zutaten: ["Rote Linsen", "Kokosmilch", "Tomaten", "Zwiebeln", "Currypulver"]
-  },
-  {
-    id: 3,
-    titel: "Avocado Toast",
-    minuten: 10,
-    portionen: 1,
-    zutaten: ["Sauerteigbrot", "Avocado", "Zitrone", "Chiliflocken", "Salz"]
-  }
-];
-
-let naechsteId = 4;
-
 export async function getAllRecipes(maxMinuten?: number): Promise<Rezept[]> {
-  if (maxMinuten !== undefined && !isNaN(maxMinuten)) {
-    return rezepte.filter((r) => r.minuten <= maxMinuten);
-  }
-  return rezepte;
+  return getAllFromDb(maxMinuten);
 }
 
 export async function getRecipeById(id: number): Promise<Rezept> {
-  const rezept = rezepte.find((r) => r.id === id);
+  const rezept = await getByIdFromDb(id);
   if (!rezept) {
     throw new RecipeNotFoundError(id);
   }
   return rezept;
 }
 
-export async function createRecipe(daten: Omit<Rezept, "id">): Promise<Rezept> {
+export async function createRecipe(daten: {
+  titel: string;
+  minuten: number;
+  portionen: number;
+  vegetarisch?: boolean;
+}): Promise<Rezept> {
   if (!daten.titel || daten.titel.trim() === "") {
     throw new ValidationError("Ein Rezept braucht einen Titel");
   }
@@ -60,23 +50,41 @@ export async function createRecipe(daten: Omit<Rezept, "id">): Promise<Rezept> {
     throw new ValidationError("Portionen müssen mindestens 1 sein");
   }
 
-  const neues: Rezept = {
-    id: naechsteId++,
+  return createInDb({
     titel: daten.titel.trim(),
     minuten: Number(daten.minuten),
     portionen: Number(daten.portionen),
-    zutaten: daten.zutaten || []
-  };
-
-  rezepte.push(neues);
-  return neues;
+    vegetarisch: Boolean(daten.vegetarisch)
+  });
 }
 
 export async function deleteRecipe(id: number): Promise<boolean> {
-  const index = rezepte.findIndex((r) => r.id === id);
-  if (index === -1) {
+  const geloescht = await deleteInDb(id);
+  if (!geloescht) {
     throw new RecipeNotFoundError(id);
   }
-  rezepte.splice(index, 1);
   return true;
+}
+
+// Bonus: Rezept aktualisieren
+export async function updateRecipe(
+  id: number,
+  daten: { titel?: string; minuten?: number; portionen?: number; vegetarisch?: boolean }
+): Promise<Rezept> {
+  const aktualisiert = await updateInDb(id, daten);
+  if (!aktualisiert) {
+    throw new RecipeNotFoundError(id);
+  }
+  return aktualisiert;
+}
+
+// Bonus: Zutat hinzufügen
+export async function addZutatToRecipe(
+  rezeptId: number,
+  zutatId: number,
+  menge: string
+): Promise<void> {
+  // Prüfen, ob das Rezept überhaupt existiert
+  await getRecipeById(rezeptId);
+  await addZutatInDb(rezeptId, zutatId, menge);
 }

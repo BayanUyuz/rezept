@@ -3,7 +3,9 @@ import {
   getAllRecipes,
   getRecipeById,
   createRecipe,
-  deleteRecipe
+  deleteRecipe,
+  updateRecipe,
+  addZutatToRecipe
 } from "./recipe.service.ts";
 
 export async function getRecipesHandler(req: Request, res: Response, next: NextFunction) {
@@ -40,6 +42,29 @@ export async function deleteRecipeHandler(req: Request, res: Response, next: Nex
     const id = Number(req.params.id);
     await deleteRecipe(id);
     res.status(204).send();
+  } catch (err) {
+    next(err);
+  }
+}
+
+// Bonus: PUT /recipes/:id
+export async function updateRecipeHandler(req: Request, res: Response, next: NextFunction) {
+  try {
+    const id = Number(req.params.id);
+    const aktualisiert = await updateRecipe(id, req.body);
+    res.json(aktualisiert);
+  } catch (err) {
+    next(err);
+  }
+}
+
+// Bonus: POST /recipes/:id/zutaten
+export async function addZutatHandler(req: Request, res: Response, next: NextFunction) {
+  try {
+    const rezeptId = Number(req.params.id);
+    const { zutatId, menge } = req.body;
+    await addZutatToRecipe(rezeptId, Number(zutatId), String(menge || ""));
+    res.status(201).json({ message: "Zutat erfolgreich hinzugefügt" });
   } catch (err) {
     next(err);
   }

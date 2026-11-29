@@ -1,0 +1,22 @@
+meta {
+  name: Zutat hinzufügen
+  type: http
+  seq: 10
+}
+
+post {
+  url: http://localhost:3000/recipes/1/zutaten
+  body: json
+  auth: none
+}
+
+headers {
+  x-api-key: geheim123
+}
+
+body:json {
+  {
+    "zutatId": 1,
+    "menge": "250 g"
+  }
+}
