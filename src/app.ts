@@ -23,6 +23,7 @@ const app = express();
 
 // Swagger-UI Dokumentation über Cloud-CDN bereitstellen
 const CDN = "https://cdnjs.cloudflare.com/ajax/libs/swagger-ui/5.17.14";
+app.get("/doc", (req: Request, res: Response) => res.redirect("/docs"));
 app.use(
   "/docs",
   swaggerUi.serve,
