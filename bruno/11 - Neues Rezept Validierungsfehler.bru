@@ -1,0 +1,19 @@
+meta {
+  name: 11 - Neues Rezept Validierungsfehler (400)
+  type: http
+  seq: 11
+}
+
+post {
+  url: http://localhost:3000/recipes
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "titel": "",
+    "minuten": -5,
+    "portionen": 0
+  }
+}
