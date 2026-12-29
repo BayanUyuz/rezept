@@ -71,8 +71,9 @@ app.get("/crash", () => {
   throw new Error("Absichtlicher Absturz zum Testen");
 });
 
-// Rezepte-Routen
+// Rezepte-Routen (beide Pfade unterstützt)
 app.use("/recipes", recipesRouter);
+app.use("/rezepte", recipesRouter);
 
 // 404-Fallback für nicht existierende Routen
 app.use((req: Request, res: Response) => {
